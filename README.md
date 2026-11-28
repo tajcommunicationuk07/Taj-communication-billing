@@ -28,7 +28,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px}th,td{padding:9px 6px;
 <h2>Customer Details</h2>
 <div class="row">
 <div><label>Customer Name</label><input id="customer" placeholder="Customer ka naam"></div>
-<div><label>Mobile Number</label><input id="phone" inputmode="tel" placeholder="Mobile number"></div>
+<div><label>Mobile Number</label><input const name=$('product').value.trim(), imei=$('imei').value.trim(), qty=Number($('qty').value), price=Number($('price').value); id="phone" inputmode="tel" placeholder="Mobile number"></div>
 <div><label>Payment Mode</label><select id="payment"><option>Cash</option><option>UPI</option><option>Card</option><option>Credit / Udhaar</option></select></div>
 <div><label>Bill Date</label><input id="billDate" type="date"></div>
 </div>
