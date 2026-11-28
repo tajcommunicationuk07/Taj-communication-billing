@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taj Communication Billing</title>
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--ink:#172033;--muted:#64748b;--blue:#174ea6;--line:#e2e8f0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(135deg,#123b78,#2672cf);color:white;padding:22px 16px}
+header h1{margin:0;font-size:23px}header p{margin:5px 0 0;font-size:13px;opacity:.9}
+main{max-width:900px;margin:16px auto;padding:0 12px 30px}
+nav{display:flex;gap:8px;overflow:auto;margin:0 0 14px}
+nav button{white-space:nowrap;border:0;border-radius:12px;padding:11px 14px;background:#e1e9f5;color:#234; font-weight:700}
+nav button.active{background:var(--blue);color:#fff}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 3px 12px #1720330a}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:15px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{display:block;font-size:13px;color:var(--muted);font-weight:600;margin-bottom:4px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+.full{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button.primary,button.secondary,button.danger{border:0;border-radius:11px;padding:11px 14px;font-weight:700;cursor:pointer}
+.primary{background:var(--blue);color:white}.secondary{background:#e9eff8;color:#17365f}.danger{background:#fee2e2;color:#991b1b}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:9px 6px;text-align:left;border-bottom:1px solid var(--line)}th{color:var(--muted)}
+.table-wrap{overflow:auto}.total{font-size:20px;font-weight:800;text-align:right;margin-top:12px}
+.stat{font-size:23px;font-weight:800}.muted{color:var(--muted);font-size:13px}
+.hidden{display:none}.itemrow{display:grid;grid-template-columns:1.4fr .7fr .8fr auto;gap:8px;align-items:end;margin-bottom:8px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.itemrow{grid-template-columns:1fr 1fr}.itemrow .product{grid-column:1/-1}.itemrow button{grid-column:2}.full{grid-column:auto}}
+@media print{header,nav,.actions,.no-print{display:none!important}body{background:white}main{margin:0;padding:0}.card{box-shadow:none;border:0;padding:0}#billPreview{display:block!important}body *{visibility:hidden}#billPreview,#billPreview *{visibility:visible}#billPreview{position:absolute;top:0;left:0;width:100%;padding:12px}}
+</style>
+</head>
+<body>
+<header><h1>TAJ COMMUNICATION</h1><p>Billing • Stock • Sales | Banjarawala Road, Dehradun</p></header>
+<main>
+<nav class="no-print">
+<button class="active" data-tab="billing">New Bill</button><button data-tab="stock">Stock</button><button data-tab="sales">Sales</button>
+</nav>
+<section id="billing" class="tab">
+<div class="card">
+<h2>Customer Details</h2>
+<div class="grid">
+<div><label>Customer Name</label><input id="customer" placeholder="Customer name"></div>
+<div><label>Mobile Number</label><input id="mobile" inputmode="numeric" placeholder="Mobile number"></div>
+<div><label>Payment Type</label><select id="payment"><option>Cash</option><option>UPI</option><option>Card</option><option>Finance</option><option>Partial</option></select></div>
+<div><label>Amount Paid (₹)</label><input id="paid" type="number" min="0" value="0"></div>
+</div>
+<h3>Items</h3><div id="items"></div>
+<div class="actions"><button class="secondary" id="addItem">+ Add Item</button></div>
+<div class="total">Total: ₹<span id="total">0</span></div>
+<div class="actions"><button class="primary" id="saveBill">Save Bill & Print</button><button class="secondary" id="clearBill">Clear</button></div>
+</div>
+<div id="billPreview" class="card hidden"></div>
+</section>
+<section id="stock" class="tab hidden">
+<div class="card">
+<h2>Add Stock</h2><div class="grid">
+<div><label>Phone / Product</label><input id="stockName" placeholder="e.g. Samsung A15"></div>
+<div><label>IMEI / Serial (optional)</label><input id="stockImei" placeholder="IMEI"></div>
+<div><label>Purchase Cost (₹)</label><input id="stockCost" type="number" min="0"></div>
+<div><label>Selling Price (₹)</label><input id="stockPrice" type="number" min="0"></div>
+</div><div class="actions"><button class="primary" id="addStock">Add to Stock</button></div>
+</div>
+<div class="card"><h2>Inventory</h2><div class="table-wrap"><table><thead><tr><th>Product</th><th>IMEI</th><th>Cost</th><th>Price</th><th></th></tr></thead><tbody id="stockTable"></tbody></table></div></div>
+</section>
+<section id="sales" class="tab hidden">
+<div class="card"><h2>Sales Summary</h2><div class="grid"><div><div class="muted">Total Sales</div><div class="stat">₹<span id="salesTotal">0</span></div></div><div><div class="muted">Bills</div><div class="stat" id="salesCount">0</div></div></div></div>
+<div class="card"><h2>Saved Bills</h2><div class="table-wrap"><table><thead><tr><th>Bill</th><th>Customer</th><th>Total</th><th>Paid</th><th>Due</th><th>Date</th><th></th></tr></thead><tbody id="salesTable"></tbody></table></div>
+<div class="actions"><button class="secondary" id="exportData">Export Backup (JSON)</button><button class="danger" id="wipeData">Delete All Data</button></div></div>
+</section>
+</main>
+<script>
+const KEY='taj_communication_billing_v1';
+let data=JSON.parse(localStorage.getItem(KEY)||'{"stock":[],"bills":[]}');
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));renderStock();renderSales()}
+function money(n){return Math.round(Number(n)||0).toLocaleString('en-IN')}
+function addRow(name='',price=0,imei=''){
+ const wrap=document.createElement('div');wrap.className='itemrow';
+ wrap.innerHTML='<div class="product"><label>Product</label><input class="iname" placeholder="Phone model"></div><div><label>Qty</label><input class="qty" type="number" min="1" value="1"></div><div><label>Price ₹</label><input class="iprice" type="number" min="0" value="'+price+'"></div><div><button class="danger remove">×</button></div>';
+ wrap.querySelector('.iname').value=name;wrap.querySelector('.remove').onclick=()=>{wrap.remove();updateTotal()};
+ wrap.querySelectorAll('input').forEach(x=>x.oninput=updateTotal);document.getElementById('items').appendChild(wrap);updateTotal();
+}
+function rows(){return [...document.querySelectorAll('.itemrow')].map(r=>({name:r.querySelector('.iname').value.trim(),qty:Number(r.querySelector('.qty').value)||0,price:Number(r.querySelector('.iprice').value)||0}))}
+function updateTotal(){document.getElementById('total').textContent=money(rows().reduce((s,r)=>s+r.qty*r.price,0))}
+document.getElementById('addItem').onclick=()=>addRow();
+addRow();
+document.getElementById('clearBill').onclick=()=>{document.getElementById('customer').value='';document.getElementById('mobile').value='';document.getElementById('paid').value=0;document.getElementById('payment').value='Cash';document.getElementById('items').innerHTML='';addRow();document.getElementById('billPreview').classList.add('hidden')};
+document.getElementById('saveBill').onclick=()=>{
+ const items=rows().filter(r=>r.name&&r.qty>0);if(!items.length){alert('Kam se kam ek product add karein.');return}
+ const total=items.reduce((s,r)=>s+r.qty*r.price,0),paid=Math.max(0,Number(document.getElementById('paid').value)||0);
+ const bill={id:'TC-'+Date.now().toString().slice(-6),customer:document.getElementById('customer').value.trim()||'Walk-in Customer',mobile:document.getElementById('mobile').value.trim(),payment:document.getElementById('payment').value,items,total,paid,due:Math.max(0,total-paid),date:new Date().toLocaleString('en-IN')};
+ data.bills.unshift(bill);persist();showBill(bill);window.print();
+};
+function showBill(b){let el=document.getElementById('billPreview');el.classList.remove('hidden');el.innerHTML=`<div style="text-align:center"><h2>TAJ COMMUNICATION</h2><p>Banjarawala Road, Dehradun</p><hr></div><p><b>Bill:</b> ${b.id}<br><b>Date:</b> ${b.date}<br><b>Customer:</b> ${esc(b.customer)}<br><b>Mobile:</b> ${esc(b.mobile||'-')}</p><table><thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Amount</th></tr></thead><tbody>${b.items.map(i=>`<tr><td>${esc(i.name)}</td><td>${i.qty}</td><td>₹${money(i.price)}</td><td>₹${money(i.qty*i.price)}</td></tr>`).join('')}</tbody></table><p style="text-align:right"><b>Total: ₹${money(b.total)}<br>Paid: ₹${money(b.paid)}<br>Balance: ₹${money(b.due)}</b></p><p>Payment: ${esc(b.payment)}</p><hr><p style="text-align:center">Thank you for shopping!</p>`}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.getElementById('addStock').onclick=()=>{let n=document.getElementById('stockName').value.trim();if(!n){alert('Product name dalein');return}data.stock.push({name:n,imei:document.getElementById('stockImei').value.trim(),cost:Number(document.getElementById('stockCost').value)||0,price:Number(document.getElementById('stockPrice').value)||0});document.getElementById('stockName').value='';document.getElementById('stockImei').value='';document.getElementById('stockCost').value='';document.getElementById('stockPrice').value='';persist()};
+function renderStock(){document.getElementById('stockTable').innerHTML=data.stock.map((s,i)=>`<tr><td>${esc(s.name)}</td><td>${esc(s.imei||'-')}</td><td>₹${money(s.cost)}</td><td>₹${money(s.price)}</td><td><button class="danger" onclick="delStock(${i})">×</button></td></tr>`).join('')}
+function delStock(i){data.stock.splice(i,1);persist()}
+function renderSales(){document.getElementById('salesTotal').textContent=money(data.bills.reduce((s,b)=>s+b.total,0));document.getElementById('salesCount').textContent=data.bills.length;document.getElementById('salesTable').innerHTML=data.bills.map((b,i)=>`<tr><td>${esc(b.id)}</td><td>${esc(b.customer)}</td><td>₹${money(b.total)}</td><td>₹${money(b.paid)}</td><td>₹${money(b.due)}</td><td>${esc(b.date)}</td><td><button class="secondary" onclick="reprint(${i})">Print</button></td></tr>`).join('')}
+function reprint(i){showBill(data.bills[i]);window.print()}
+document.getElementById('exportData').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='taj-communication-backup.json';a.click();URL.revokeObjectURL(a.href)};
+document.getElementById('wipeData').onclick=()=>{if(confirm('Delete all stock and bills from this device?')){data={stock:[],bills:[]};persist()}};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));document.getElementById(b.dataset.tab).classList.remove('hidden')});
+renderStock();renderSales();
+</script>
+</body>
+</html>
