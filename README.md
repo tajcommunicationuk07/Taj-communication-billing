@@ -22,7 +22,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px}th,td{padding:9px 6px;
 </style>
 </head>
 <body>
-<header><h1>TAJ COMMUNICATION</h1><p>Mobile Recharge • Accessories • Billing</p></header>
+<header><h1>TAJ COMMUNICATION</h1><p>Mobile • Accessories • Billing</p></header>
 <main>
 <section class="panel no-print">
 <h2>Customer Details</h2>
